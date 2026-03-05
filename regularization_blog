@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Regularization Explained Like You're Six — ML Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #faf6ef;
+    --cream: #f2ead8;
+    --rust: #c0392b;
+    --gold: #d4a017;
+    --teal: #1a6b6b;
+    --slate: #4a5568;
+    --light-rule: #e0d6c2;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER HERO ─────────────────────────────────── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    min-height: 520px;
+  }
+
+  .hero-text {
+    padding: 56px 52px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--paper);
+    margin-bottom: 24px;
+  }
+
+  h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: #c9bfa8;
+    max-width: 500px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .byline {
+    margin-top: 36px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #8a7e6e;
+  }
+
+  .byline-sep { color: #555; }
+
+  /* Hero diagram panel */
+  .hero-diagram {
+    background: #111007;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-diagram::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 50%, #c0392b18 0%, transparent 70%);
+  }
+
+  /* SVG Brain / Neuron diagram */
+  .brain-svg {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  /* ── MAIN LAYOUT ─────────────────────────────────── */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+
+  /* ── INTRO QUOTE ─────────────────────────────────── */
+  .intro-quote {
+    border-left: 4px solid var(--gold);
+    padding: 20px 28px;
+    background: var(--cream);
+    margin: 0 0 52px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .intro-quote p {
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--slate);
+    line-height: 1.65;
+  }
+
+  .intro-quote cite {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  /* ── SECTION HEADINGS ─────────────────────────────── */
+  .section {
+    margin-bottom: 72px;
+  }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--light-rule);
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin: 32px 0 12px;
+  }
+
+  p { margin-bottom: 18px; }
+
+  /* ── TECHNIQUE CARD ─────────────────────────────────── */
+  .tech-card {
+    background: #fff;
+    border: 1px solid var(--light-rule);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin: 32px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tech-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  .card-l1::before { background: var(--rust); }
+  .card-l2::before { background: var(--teal); }
+  .card-dropout::before { background: var(--gold); }
+  .card-augment::before { background: #6b4c9a; }
+  .card-early::before { background: #1a6b3a; }
+
+  .tech-card h2 {
+    border: none;
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 1.7rem;
+  }
+
+  .tech-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  /* ── FORMULA BOX ─────────────────────────────────── */
+  .formula {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 8px;
+    padding: 16px 24px;
+    margin: 18px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .formula .comment { color: #8a7e6e; font-size: 0.82rem; }
+  .formula .kw { color: var(--gold); }
+  .formula .val { color: #81d4a0; }
+
+  /* ── ANALOGY BLOCK ─────────────────────────────────── */
+  .analogy {
+    background: linear-gradient(135deg, #fff8f0 0%, #fef3e2 100%);
+    border: 1px solid #f0d9a8;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .analogy-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .analogy-text { flex: 1; }
+
+  .analogy-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  /* ── PROS / CONS TABLE ─────────────────────────────── */
+  .pc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .pc-box {
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+
+  .pros { background: #eafaf3; border: 1px solid #a8dfc0; }
+  .cons { background: #fdf0f0; border: 1px solid #f0a8a8; }
+
+  .pc-box h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pros h4 { color: #1a7a4a; }
+  .cons h4 { color: var(--rust); }
+
+  .pc-box ul { list-style: none; }
+
+  .pc-box ul li {
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.45;
+  }
+
+  .pros li::before { content: '✓'; position: absolute; left: 0; color: #1a7a4a; font-weight: bold; }
+  .cons li::before { content: '✗'; position: absolute; left: 0; color: var(--rust); font-weight: bold; }
+
+  /* ── SVG DIAGRAMS INLINE ─────────────────────────────── */
+  .diagram-wrap {
+    margin: 28px 0;
+    text-align: center;
+  }
+
+  .diagram-caption {
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: #9a8e7e;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── COMPARISON TABLE ─────────────────────────────── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 32px 0;
+    font-size: 0.9rem;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+
+  .compare-table thead tr {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .compare-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .compare-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--light-rule);
+    vertical-align: top;
+  }
+
+  .compare-table tbody tr:nth-child(odd) { background: #fff; }
+  .compare-table tbody tr:nth-child(even) { background: var(--cream); }
+  .compare-table tbody tr:hover { background: #faf0dc; }
+
+  .tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-l1 { background: #fdecea; color: var(--rust); }
+  .tag-l2 { background: #e8f5f5; color: var(--teal); }
+  .tag-do { background: #fef9e7; color: #9a7000; }
+  .tag-da { background: #f3eefd; color: #6b4c9a; }
+  .tag-es { background: #eafaf1; color: #1a6b3a; }
+
+  /* ── FINAL SECTION ─────────────────────────────────── */
+  .final-box {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 12px;
+    padding: 40px 44px;
+    margin-top: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-box::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d4a01722 0%, transparent 70%);
+  }
+
+  .final-box h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    border: none;
+    font-size: 1.6rem;
+    margin-bottom: 16px;
+  }
+
+  .final-box p {
+    color: #c9bfa8;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ─────────────────────────────────── */
+  footer {
+    background: var(--cream);
+    border-top: 1px solid var(--light-rule);
+    padding: 32px 24px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #8a7e6e;
+    letter-spacing: 1px;
+  }
+
+  footer a { color: var(--teal); text-decoration: none; }
+
+  /* ── RESPONSIVE ─────────────────────────────────── */
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-diagram { display: none; }
+    .pc-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2.2rem; }
+    main { padding: 40px 18px 60px; }
+    .tech-card { padding: 24px 20px; }
+    .final-box { padding: 28px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="eyebrow">Machine Learning · Regularization · 2025</div>
+      <h1>If You Can't Explain It<br/>to a <em>Six-Year-Old,</em><br/>You Don't Understand It</h1>
+      <p class="hero-sub">A plain-English deep dive into the five most important regularization techniques — L1, L2, Dropout, Data Augmentation, and Early Stopping — with visuals, formulas, and real analogies.</p>
+      <div class="byline">
+        <span>Holberton School</span>
+        <span class="byline-sep">·</span>
+        <span>supervised_learning/regularization</span>
+        <span class="byline-sep">·</span>
+        <span>2025</span>
+      </div>
+    </div>
+
+    <!-- Hero neural network diagram -->
+    <div class="hero-diagram">
+      <svg class="brain-svg" viewBox="0 0 340 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Layer labels -->
+        <text x="30" y="22" fill="#8a7e6e" font-family="monospace" font-size="10" letter-spacing="1">INPUT</text>
+        <text x="148" y="22" fill="#8a7e6e" font-family="monospace" font-size="10" letter-spacing="1">HIDDEN</text>
+        <text x="270" y="22" fill="#8a7e6e" font-family="monospace" font-size="10" letter-spacing="1">OUTPUT</text>
+
+        <!-- Connections (back layer) -->
+        <g stroke="#2a2520" stroke-width="1">
+          <!-- Input → Hidden connections -->
+          <line x1="60" y1="80" x2="180" y2="100"/>
+          <line x1="60" y1="80" x2="180" y2="160"/>
+          <line x1="60" y1="80" x2="180" y2="220"/>
+          <line x1="60" y1="160" x2="180" y2="100"/>
+          <line x1="60" y1="160" x2="180" y2="160"/>
+          <line x1="60" y1="160" x2="180" y2="220"/>
+          <line x1="60" y1="240" x2="180" y2="100"/>
+          <line x1="60" y1="240" x2="180" y2="160"/>
+          <line x1="60" y1="240" x2="180" y2="220"/>
+          <line x1="60" y1="320" x2="180" y2="100"/>
+          <line x1="60" y1="320" x2="180" y2="160"/>
+          <line x1="60" y1="320" x2="180" y2="220"/>
+          <!-- Hidden → Output -->
+          <line x1="180" y1="100" x2="290" y2="160"/>
+          <line x1="180" y1="160" x2="290" y2="160"/>
+          <line x1="180" y1="220" x2="290" y2="160"/>
+          <line x1="180" y1="280" x2="290" y2="160"/>
+          <line x1="180" y1="280" x2="290" y2="240"/>
+          <line x1="180" y1="100" x2="290" y2="240"/>
+          <line x1="180" y1="160" x2="290" y2="240"/>
+          <line x1="180" y1="220" x2="290" y2="240"/>
+        </g>
+
+        <!-- Highlighted / active connections -->
+        <g stroke="#d4a017" stroke-width="1.5" opacity="0.5">
+          <line x1="60" y1="80" x2="180" y2="160"/>
+          <line x1="60" y1="240" x2="180" y2="220"/>
+          <line x1="180" y1="160" x2="290" y2="240"/>
+        </g>
+        <g stroke="#c0392b" stroke-width="1.5" opacity="0.45">
+          <line x1="60" y1="160" x2="180" y2="100"/>
+          <line x1="180" y1="220" x2="290" y2="160"/>
+        </g>
+
+        <!-- Input neurons -->
+        <g>
+          <circle cx="60" cy="80" r="18" fill="#1a1209" stroke="#c0392b" stroke-width="2"/>
+          <circle cx="60" cy="160" r="18" fill="#1a1209" stroke="#c0392b" stroke-width="2"/>
+          <circle cx="60" cy="240" r="18" fill="#1a1209" stroke="#c0392b" stroke-width="2"/>
+          <circle cx="60" cy="320" r="18" fill="#1a1209" stroke="#c0392b" stroke-width="2"/>
+          <text x="60" y="85" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">x₁</text>
+          <text x="60" y="165" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">x₂</text>
+          <text x="60" y="245" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">x₃</text>
+          <text x="60" y="325" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">x₄</text>
+        </g>
+
+        <!-- Hidden neurons -->
+        <g>
+          <circle cx="180" cy="100" r="18" fill="#1a1209" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="180" cy="160" r="18" fill="#1a1209" stroke="#1a6b6b" stroke-width="2"/>
+          <!-- Dropped out neuron (grey X) -->
+          <circle cx="180" cy="220" r="18" fill="#1a1209" stroke="#444" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="180" y="225" fill="#555" font-size="14" text-anchor="middle" font-family="monospace">✕</text>
+          <circle cx="180" cy="280" r="18" fill="#1a1209" stroke="#1a6b6b" stroke-width="2"/>
+          <text x="180" y="105" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">h₁</text>
+          <text x="180" y="165" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">h₂</text>
+          <text x="180" y="285" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">h₄</text>
+        </g>
+
+        <!-- Output neurons -->
+        <g>
+          <circle cx="290" cy="160" r="18" fill="#1a1209" stroke="#d4a017" stroke-width="2"/>
+          <circle cx="290" cy="240" r="18" fill="#1a1209" stroke="#d4a017" stroke-width="2"/>
+          <text x="290" y="165" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">ŷ₁</text>
+          <text x="290" y="245" fill="#faf6ef" font-size="11" text-anchor="middle" font-family="monospace">ŷ₂</text>
+        </g>
+
+        <!-- Dropout label -->
+        <rect x="135" y="200" width="90" height="16" rx="4" fill="#22201a"/>
+        <text x="180" y="212" fill="#c0392b" font-size="9" text-anchor="middle" font-family="monospace" letter-spacing="1">DROPPED OUT</text>
+
+        <!-- L1/L2 penalty arrow annotation -->
+        <path d="M 95 355 Q 140 370 180 355" stroke="#d4a017" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+        <text x="65" y="372" fill="#8a7e6e" font-size="9" font-family="monospace">λ · penalty on weights</text>
+
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="#d4a017"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ MAIN CONTENT ═══════════ -->
+<main>
+
+  <!-- Intro quote -->
+  <blockquote class="intro-quote">
+    <p>"If you can't explain it to a six-year-old, you don't understand it yourself."</p>
+    <cite>— Attributed to Albert Einstein</cite>
+  </blockquote>
+
+  <p>Every machine learning model faces one fundamental dilemma: it needs to learn <em>general patterns</em> from data, not memorize the data itself. Memorization is called <strong>overfitting</strong> — and <strong>regularization</strong> is the umbrella term for all the tricks we use to prevent it.</p>
+
+  <p>Think of a student who studies by reading one textbook over and over until they memorize every sentence. When exam day comes with slightly different wording, they fall apart. A well-regularized model is the student who truly understands the material — they can handle anything the exam throws at them.</p>
+
+  <p>Below, we'll unpack five of the most important regularization techniques, starting from the intuition and building up to the math.</p>
+
+  <!-- ─── OVERFIT VISUAL ─── -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 700 220" width="100%" style="max-width:700px; border-radius:10px; background:#fff; border:1px solid #e0d6c2;">
+      <!-- Axes -->
+      <line x1="50" y1="190" x2="660" y2="190" stroke="#ccc" stroke-width="1.5"/>
+      <line x1="50" y1="30" x2="50" y2="190" stroke="#ccc" stroke-width="1.5"/>
+      <text x="350" y="215" text-anchor="middle" font-family="monospace" font-size="11" fill="#9a8e7e">Model Complexity →</text>
+      <text x="20" y="115" text-anchor="middle" font-family="monospace" font-size="11" fill="#9a8e7e" transform="rotate(-90,20,115)">Error →</text>
+
+      <!-- Training error curve (goes down) -->
+      <path d="M 60,50 C 120,70 200,120 300,148 S 500,165 650,168" stroke="#1a6b6b" stroke-width="2.5" fill="none" stroke-dasharray="6 3"/>
+      <!-- Validation error curve (U-shape) -->
+      <path d="M 60,60 C 120,80 200,110 280,128 S 380,128 440,140 S 560,158 650,180" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+
+      <!-- Sweet-spot indicator -->
+      <line x1="330" y1="35" x2="330" y2="190" stroke="#d4a017" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <rect x="260" y="35" width="142" height="20" rx="4" fill="#d4a01722"/>
+      <text x="331" y="50" text-anchor="middle" font-family="monospace" font-size="10" fill="#9a7000">sweet spot (regularize!)</text>
+
+      <!-- Underfitting / Overfitting zones -->
+      <text x="120" y="25" text-anchor="middle" font-family="monospace" font-size="10" fill="#8a9e8e">UNDERFITTING</text>
+      <text x="530" y="25" text-anchor="middle" font-family="monospace" font-size="10" fill="#c05040">OVERFITTING</text>
+
+      <!-- Legend -->
+      <line x1="440" y1="60" x2="465" y2="60" stroke="#1a6b6b" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="470" y="64" font-family="monospace" font-size="10" fill="#1a6b6b">Train error</text>
+      <line x1="440" y1="78" x2="465" y2="78" stroke="#c0392b" stroke-width="2"/>
+      <text x="470" y="82" font-family="monospace" font-size="10" fill="#c0392b">Val error</text>
+    </svg>
+    <p class="diagram-caption">Fig 1. Training vs Validation error — the overfitting trap and where regularization saves us.</p>
+  </div>
+
+  <!-- ═══════════ L1 ═══════════ -->
+  <div class="tech-card card-l1 section" id="l1">
+    <div class="tech-number">01 / 05</div>
+    <h2 style="color:var(--rust);">L1 Regularization <span style="font-weight:300;font-size:1rem;color:#888;">(Lasso)</span></h2>
+
+    <p>L1 regularization adds a penalty equal to the <strong>sum of the absolute values</strong> of all model weights to the loss function. This encourages the model to drive unimportant weights all the way to <strong>zero</strong> — effectively removing features.</p>
+
+    <div class="formula">
+      <span class="comment">// Modified loss function with L1 penalty</span><br/>
+      <span class="kw">Loss_L1</span> = Loss(y, ŷ) + λ · Σ|wᵢ|<br/><br/>
+      <span class="comment">// where:</span><br/>
+      <span class="kw">λ</span>   = regularization strength (hyperparameter)<br/>
+      <span class="kw">wᵢ</span>  = each model weight<br/>
+      <span class="kw">|·|</span> = absolute value<br/>
+      <span class="kw">Σ</span>   = sum over all weights
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-icon">🎒</div>
+      <div class="analogy-text">
+        <div class="analogy-label">Six-Year-Old Analogy</div>
+        <p>Imagine you're packing a school bag. L1 is a strict parent who says: <em>"You can only bring things that are truly important. If you're not sure about something, leave it at home."</em> Eventually, your bag only has the essentials — everything else is <strong>completely removed</strong> (weight = 0).</p>
+      </div>
+    </div>
+
+    <h3>How it creates sparsity</h3>
+    <p>Because the L1 penalty is a sharp V-shape (not smooth at zero), gradient descent steps will push small weights all the way to exactly zero. This is unlike L2 which only brings them <em>close</em> to zero. The result is a <strong>sparse model</strong> — one where most weights are zero and only a few features survive.</p>
+
+    <!-- L1 vs L2 contour diagram -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 440 200" width="100%" style="max-width:440px; border-radius:8px; background:#fff; border:1px solid #e0d6c2; padding:8px;">
+        <!-- L1 diamond constraint -->
+        <g transform="translate(110,100)">
+          <ellipse cx="0" cy="0" rx="70" ry="45" fill="none" stroke="#1a6b6b" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>
+          <ellipse cx="0" cy="0" rx="50" ry="32" fill="none" stroke="#1a6b6b" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>
+          <polygon points="0,-55 55,0 0,55 -55,0" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+          <circle cx="0" cy="-55" r="5" fill="#c0392b"/>
+          <text x="0" y="-65" text-anchor="middle" font-family="monospace" font-size="9" fill="#c0392b">w₂ ≠ 0</text>
+          <text x="-55" y="5" text-anchor="middle" font-family="monospace" font-size="9" fill="#c0392b">w₁=0 ✓</text>
+        </g>
+        <text x="110" y="185" text-anchor="middle" font-family="monospace" font-size="10" fill="#888">L1 — Diamond constraint</text>
+        <text x="110" y="198" text-anchor="middle" font-family="monospace" font-size="9" fill="#c0392b">Hits axis → sparse weights</text>
+
+        <!-- L2 circle constraint -->
+        <g transform="translate(330,100)">
+          <ellipse cx="0" cy="0" rx="70" ry="45" fill="none" stroke="#1a6b6b" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>
+          <ellipse cx="0" cy="0" rx="50" ry="32" fill="none" stroke="#1a6b6b" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>
+          <circle cx="0" cy="0" r="55" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="-30" cy="-42" r="5" fill="#1a6b6b"/>
+          <text x="-30" y="-52" text-anchor="middle" font-family="monospace" font-size="9" fill="#1a6b6b">w₁,w₂ ≠ 0</text>
+        </g>
+        <text x="330" y="185" text-anchor="middle" font-family="monospace" font-size="10" fill="#888">L2 — Circle constraint</text>
+        <text x="330" y="198" text-anchor="middle" font-family="monospace" font-size="9" fill="#1a6b6b">Off-axis → small weights</text>
+
+        <!-- vertical divider -->
+        <line x1="220" y1="20" x2="220" y2="190" stroke="#e0d6c2" stroke-width="1"/>
+      </svg>
+      <p class="diagram-caption">Fig 2. L1 constraint region (diamond) vs L2 (circle) — L1 solutions hit the axes, making weights exactly zero.</p>
+    </div>
+
+    <div class="pc-grid">
+      <div class="pc-box pros">
+        <h4>Pros</h4>
+        <ul>
+          <li>Produces sparse models — automatic feature selection</li>
+          <li>Better with high-dimensional data where many features are irrelevant</li>
+          <li>Interpretable — you can see which features "survived"</li>
+          <li>Works well when you suspect only a few features truly matter</li>
+        </ul>
+      </div>
+      <div class="pc-box cons">
+        <h4>Cons</h4>
+        <ul>
+          <li>Non-differentiable at zero — complicates optimization</li>
+          <li>Tends to arbitrarily pick one feature over correlated ones</li>
+          <li>Not ideal when all features are genuinely important</li>
+          <li>Harder to tune than L2 in practice</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ L2 ═══════════ -->
+  <div class="tech-card card-l2 section" id="l2">
+    <div class="tech-number">02 / 05</div>
+    <h2 style="color:var(--teal);">L2 Regularization <span style="font-weight:300;font-size:1rem;color:#888;">(Ridge / Weight Decay)</span></h2>
+
+    <p>L2 regularization adds a penalty equal to the <strong>sum of squared weights</strong>. Instead of forcing weights to zero, it <em>shrinks</em> all weights toward zero smoothly — no weight gets completely eliminated, but large weights are penalized heavily.</p>
+
+    <div class="formula">
+      <span class="comment">// Modified loss function with L2 penalty</span><br/>
+      <span class="kw">Loss_L2</span> = Loss(y, ŷ) + λ · Σwᵢ²<br/><br/>
+      <span class="comment">// Weight update rule during gradient descent:</span><br/>
+      <span class="kw">w</span> ← w · (1 − α·λ) − α · ∂Loss/∂w<br/>
+      <span class="comment">// ↑ the (1−α·λ) factor "decays" the weight each step</span>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-icon">⚖️</div>
+      <div class="analogy-text">
+        <div class="analogy-label">Six-Year-Old Analogy</div>
+        <p>Imagine everyone in class gets a gold star for answering questions, but there's a rule: <em>"If you hoard too many stars, you have to give some back."</em> Nobody's stars go to zero, but the overachiever gets nudged to share. L2 is that fairness rule — it keeps all weights small and balanced, rather than zeroing some out.</p>
+      </div>
+    </div>
+
+    <h3>Why "weight decay"?</h3>
+    <p>During gradient descent, the L2 penalty effectively multiplies each weight by a factor slightly less than 1 at every update step. The weights "decay" toward zero without ever reaching it. This is why L2 is often called <strong>weight decay</strong> in modern deep learning frameworks like PyTorch.</p>
+
+    <div class="formula">
+      <span class="comment">// In PyTorch — L2 is just optimizer weight_decay:</span><br/>
+      optimizer = torch.optim.SGD(<br/>
+      &nbsp;&nbsp;model.parameters(),<br/>
+      &nbsp;&nbsp;lr=<span class="val">0.01</span>,<br/>
+      &nbsp;&nbsp;weight_decay=<span class="val">1e-4</span>  <span class="comment"># this IS λ for L2</span><br/>
+      )
+    </div>
+
+    <div class="pc-grid">
+      <div class="pc-box pros">
+        <h4>Pros</h4>
+        <ul>
+          <li>Smooth and differentiable everywhere — easy to optimize</li>
+          <li>Works well when all features contribute to the output</li>
+          <li>Very stable training, rarely diverges</li>
+          <li>Standard choice for most neural networks (weight decay)</li>
+          <li>Handles correlated features gracefully</li>
+        </ul>
+      </div>
+      <div class="pc-box cons">
+        <h4>Cons</h4>
+        <ul>
+          <li>No feature selection — keeps all weights (just small)</li>
+          <li>Less interpretable than L1 sparse models</li>
+          <li>Suboptimal if most features are truly irrelevant</li>
+          <li>λ must be tuned carefully</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ DROPOUT ═══════════ -->
+  <div class="tech-card card-dropout section" id="dropout">
+    <div class="tech-number">03 / 05</div>
+    <h2 style="color:#9a7000;">Dropout</h2>
+
+    <p>Dropout is a neural network-specific technique. During training, at each forward pass, every neuron is <strong>randomly switched off</strong> with probability <em>p</em>. The neuron contributes nothing to that pass, its gradient is zero, and weights connected to it don't update.</p>
+
+    <div class="formula">
+      <span class="comment">// For each neuron activation h during training:</span><br/>
+      mask ~ Bernoulli(<span class="val">1 − p</span>)  <span class="comment"># 1 = keep, 0 = drop</span><br/>
+      h_dropped = h · mask / (1 − p)  <span class="comment"># scale to keep expectation same</span><br/><br/>
+      <span class="comment">// At inference: no dropout, use all neurons</span><br/>
+      h_test = h  <span class="comment"># full network, no masking</span>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-icon">🏀</div>
+      <div class="analogy-text">
+        <div class="analogy-label">Six-Year-Old Analogy</div>
+        <p>Imagine a basketball team that practices every drill with random players sitting out. On game day, all players are on the court — and because each player had to carry the whole team at some point in practice, everyone is strong individually. No one got lazy by relying on someone else. That's dropout.</p>
+      </div>
+    </div>
+
+    <h3>Why does it work?</h3>
+    <p>Dropout prevents neurons from <strong>co-adapting</strong>. Without dropout, neuron A might learn "I'll handle feature X, but only because neuron B handles feature Y." If B is sometimes absent, A is forced to become more independent and robust. The result is like training an <strong>ensemble of many sub-networks</strong> for free.</p>
+
+    <!-- Dropout visualization -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 580 160" width="100%" style="max-width:580px; border-radius:8px; background:#fff; border:1px solid #e0d6c2;">
+        <!-- Without dropout -->
+        <text x="145" y="18" text-anchor="middle" font-family="monospace" font-size="10" fill="#888">Without Dropout</text>
+        <g>
+          <!-- All 4 hidden neurons active -->
+          <circle cx="60" cy="60" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="60" cy="100" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="145" cy="40" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="145" cy="80" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="145" cy="120" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="230" cy="60" r="14" fill="#fef9e7" stroke="#d4a017" stroke-width="2"/>
+          <circle cx="230" cy="100" r="14" fill="#fef9e7" stroke="#d4a017" stroke-width="2"/>
+          <!-- connections (dense) -->
+          <g stroke="#1a6b6b" stroke-width="1" opacity="0.4">
+            <line x1="74" y1="60" x2="131" y2="40"/>
+            <line x1="74" y1="60" x2="131" y2="80"/>
+            <line x1="74" y1="60" x2="131" y2="120"/>
+            <line x1="74" y1="100" x2="131" y2="40"/>
+            <line x1="74" y1="100" x2="131" y2="80"/>
+            <line x1="74" y1="100" x2="131" y2="120"/>
+            <line x1="159" y1="40" x2="216" y2="60"/>
+            <line x1="159" y1="80" x2="216" y2="60"/>
+            <line x1="159" y1="120" x2="216" y2="60"/>
+            <line x1="159" y1="40" x2="216" y2="100"/>
+            <line x1="159" y1="80" x2="216" y2="100"/>
+            <line x1="159" y1="120" x2="216" y2="100"/>
+          </g>
+        </g>
+
+        <!-- Divider -->
+        <line x1="290" y1="15" x2="290" y2="150" stroke="#e0d6c2" stroke-width="1.5"/>
+
+        <!-- With dropout -->
+        <text x="435" y="18" text-anchor="middle" font-family="monospace" font-size="10" fill="#888">With Dropout (p=0.4)</text>
+        <g>
+          <circle cx="350" cy="60" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="350" cy="100" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <!-- Active neurons -->
+          <circle cx="435" cy="40" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <!-- Dropped -->
+          <circle cx="435" cy="80" r="14" fill="#f5f5f5" stroke="#ccc" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="435" y="85" text-anchor="middle" font-family="monospace" font-size="12" fill="#bbb">✕</text>
+          <!-- Active -->
+          <circle cx="435" cy="120" r="14" fill="#e8f5f5" stroke="#1a6b6b" stroke-width="2"/>
+          <circle cx="520" cy="60" r="14" fill="#fef9e7" stroke="#d4a017" stroke-width="2"/>
+          <circle cx="520" cy="100" r="14" fill="#fef9e7" stroke="#d4a017" stroke-width="2"/>
+          <!-- connections (sparse) -->
+          <g stroke="#1a6b6b" stroke-width="1" opacity="0.4">
+            <line x1="364" y1="60" x2="421" y2="40"/>
+            <line x1="364" y1="60" x2="421" y2="120"/>
+            <line x1="364" y1="100" x2="421" y2="40"/>
+            <line x1="364" y1="100" x2="421" y2="120"/>
+            <line x1="449" y1="40" x2="506" y2="60"/>
+            <line x1="449" y1="120" x2="506" y2="60"/>
+            <line x1="449" y1="40" x2="506" y2="100"/>
+            <line x1="449" y1="120" x2="506" y2="100"/>
+          </g>
+          <!-- Red X label -->
+          <rect x="397" y="68" width="76" height="14" rx="3" fill="#fdecea"/>
+          <text x="435" y="79" text-anchor="middle" font-family="monospace" font-size="9" fill="#c0392b">randomly dropped</text>
+        </g>
+      </svg>
+      <p class="diagram-caption">Fig 3. Dropout randomly deactivates neurons each training step, forcing the network to be redundant and robust.</p>
+    </div>
+
+    <div class="pc-grid">
+      <div class="pc-box pros">
+        <h4>Pros</h4>
+        <ul>
+          <li>Very effective in large neural networks</li>
+          <li>Essentially free ensemble learning</li>
+          <li>Reduces co-adaptation between neurons</li>
+          <li>Works well with other regularizers</li>
+        </ul>
+      </div>
+      <div class="pc-box cons">
+        <h4>Cons</h4>
+        <ul>
+          <li>Increases training time (needs more epochs)</li>
+          <li>Not useful in small networks or shallow models</li>
+          <li>Harder to interpret what the network learned</li>
+          <li>Can interact oddly with batch normalization</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ DATA AUGMENTATION ═══════════ -->
+  <div class="tech-card card-augment section" id="augmentation">
+    <div class="tech-number">04 / 05</div>
+    <h2 style="color:#6b4c9a;">Data Augmentation</h2>
+
+    <p>Data Augmentation artificially <strong>increases your training set</strong> by creating modified versions of existing data. For images this means flips, rotations, crops, brightness changes, and more. For text it might mean synonym replacement or back-translation. The model sees more variety, making it harder to overfit.</p>
+
+    <div class="formula">
+      <span class="comment">// Conceptually: expand dataset D</span><br/>
+      D_aug = D ∪ { T(x) for x in D, T in Transforms }<br/><br/>
+      <span class="comment">// Example transforms for image data:</span><br/>
+      T = [<br/>
+      &nbsp;&nbsp;RandomHorizontalFlip(p=<span class="val">0.5</span>),<br/>
+      &nbsp;&nbsp;RandomRotation(degrees=<span class="val">15</span>),<br/>
+      &nbsp;&nbsp;ColorJitter(brightness=<span class="val">0.2</span>),<br/>
+      &nbsp;&nbsp;RandomCrop(size=<span class="val">224</span>),<br/>
+      ]
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-icon">📸</div>
+      <div class="analogy-text">
+        <div class="analogy-label">Six-Year-Old Analogy</div>
+        <p>Imagine teaching a child to recognize a dog using only one photo of a golden retriever sitting still. They might think "dog" means "golden retriever sitting." Data augmentation is like showing them the same dog from different angles, in different lighting, half-cropped, upside-down — until they understand what makes a dog a dog, no matter how it appears.</p>
+      </div>
+    </div>
+
+    <!-- Augmentation visual -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 560 130" width="100%" style="max-width:560px; border-radius:8px; background:#fff; border:1px solid #e0d6c2; padding:4px;">
+        <!-- Original -->
+        <rect x="20" y="25" width="80" height="80" rx="6" fill="#f3eefd" stroke="#6b4c9a" stroke-width="2"/>
+        <text x="60" y="72" text-anchor="middle" font-size="30">🐕</text>
+        <text x="60" y="118" text-anchor="middle" font-family="monospace" font-size="9" fill="#888">original</text>
+
+        <text x="115" y="68" font-size="18" fill="#bbb">→</text>
+
+        <!-- Flipped -->
+        <rect x="130" y="25" width="80" height="80" rx="6" fill="#f3eefd" stroke="#9b6fc8" stroke-width="1.5" opacity="0.8"/>
+        <text x="170" y="72" text-anchor="middle" font-size="30" transform="scale(-1,1) translate(-340,0)">🐕</text>
+        <text x="170" y="118" text-anchor="middle" font-family="monospace" font-size="9" fill="#888">flipped</text>
+
+        <!-- Rotated -->
+        <rect x="240" y="25" width="80" height="80" rx="6" fill="#f3eefd" stroke="#9b6fc8" stroke-width="1.5" opacity="0.8"/>
+        <text x="280" y="72" text-anchor="middle" font-size="30" transform="rotate(-15,280,65)">🐕</text>
+        <text x="280" y="118" text-anchor="middle" font-family="monospace" font-size="9" fill="#888">rotated</text>
+
+        <!-- Cropped/zoomed -->
+        <rect x="350" y="25" width="80" height="80" rx="6" fill="#ece6f8" stroke="#9b6fc8" stroke-width="1.5" opacity="0.8"/>
+        <text x="390" y="78" text-anchor="middle" font-size="42">🐕</text>
+        <text x="390" y="118" text-anchor="middle" font-family="monospace" font-size="9" fill="#888">zoomed</text>
+
+        <!-- Brightened -->
+        <rect x="460" y="25" width="80" height="80" rx="6" fill="#fffbf0" stroke="#9b6fc8" stroke-width="1.5" opacity="0.8"/>
+        <text x="500" y="72" text-anchor="middle" font-size="30" opacity="0.5">🐕</text>
+        <text x="500" y="118" text-anchor="middle" font-family="monospace" font-size="9" fill="#888">brightness</text>
+
+        <!-- brace label -->
+        <rect x="107" y="8" width="435" height="13" rx="3" fill="#f3eefd"/>
+        <text x="325" y="19" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b4c9a">augmented copies — same label, different appearance</text>
+      </svg>
+      <p class="diagram-caption">Fig 4. Data augmentation creates new training examples from existing ones using geometric and color transforms.</p>
+    </div>
+
+    <div class="pc-grid">
+      <div class="pc-box pros">
+        <h4>Pros</h4>
+        <ul>
+          <li>Works with small datasets — multiplies effective data</li>
+          <li>Teaches true invariances (rotation, scale, etc.)</li>
+          <li>No change to model architecture needed</li>
+          <li>Free regularization from a data perspective</li>
+        </ul>
+      </div>
+      <div class="pc-box cons">
+        <h4>Cons</h4>
+        <ul>
+          <li>Must be domain-appropriate (wrong augmentations hurt)</li>
+          <li>Increases training time per epoch</li>
+          <li>Requires careful design — a flipped "6" looks like "9"</li>
+          <li>Doesn't help if the base dataset is fundamentally too small</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ EARLY STOPPING ═══════════ -->
+  <div class="tech-card card-early section" id="early-stopping">
+    <div class="tech-number">05 / 05</div>
+    <h2 style="color:#1a6b3a;">Early Stopping</h2>
+
+    <p>Early Stopping is the simplest idea: <strong>stop training when the model starts to overfit.</strong> Monitor the validation loss during training. When it stops decreasing (or starts rising) for a number of consecutive epochs ("patience"), halt training and restore the best weights.</p>
+
+    <div class="formula">
+      <span class="comment">// Early stopping logic (pseudocode)</span><br/>
+      best_val_loss = ∞<br/>
+      patience_counter = 0<br/><br/>
+      <span class="kw">for</span> epoch in training_loop:<br/>
+      &nbsp;&nbsp;val_loss = evaluate(model, val_set)<br/>
+      &nbsp;&nbsp;<span class="kw">if</span> val_loss &lt; best_val_loss:<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;best_val_loss = val_loss<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;save_checkpoint(model)  <span class="comment"># keep best weights</span><br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;patience_counter = 0<br/>
+      &nbsp;&nbsp;<span class="kw">else</span>:<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;patience_counter += 1<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> patience_counter >= patience:<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">break</span>  <span class="comment"># stop!</span><br/>
+      restore_checkpoint(model)
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-icon">🎓</div>
+      <div class="analogy-text">
+        <div class="analogy-label">Six-Year-Old Analogy</div>
+        <p>Imagine studying for an exam. At first, more studying = better grades. But at some point, you've studied so long that you start confusing yourself and memorizing things that won't be on the test. A smart teacher says: <em>"Stop here — this is your peak. Any more and you'll do worse."</em> Early stopping is that teacher.</p>
+      </div>
+    </div>
+
+    <!-- Early stopping chart -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 580 200" width="100%" style="max-width:580px; border-radius:8px; background:#fff; border:1px solid #e0d6c2;">
+        <!-- Axes -->
+        <line x1="50" y1="170" x2="550" y2="170" stroke="#ccc" stroke-width="1.5"/>
+        <line x1="50" y1="20" x2="50" y2="170" stroke="#ccc" stroke-width="1.5"/>
+        <text x="300" y="192" text-anchor="middle" font-family="monospace" font-size="10" fill="#9a8e7e">Epoch →</text>
+        <text x="22" y="100" text-anchor="middle" font-family="monospace" font-size="10" fill="#9a8e7e" transform="rotate(-90,22,100)">Loss →</text>
+
+        <!-- Training loss curve -->
+        <path d="M 55,30 C 120,50 200,90 290,115 S 420,135 540,142" stroke="#1a6b3a" stroke-width="2.5" fill="none" stroke-dasharray="6 3"/>
+
+        <!-- Val loss curve — dips then rises -->
+        <path d="M 55,40 C 110,65 185,100 260,118 S 330,120 370,122 S 420,127 470,140 S 510,152 540,162" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+
+        <!-- Best val loss marker -->
+        <line x1="355" y1="20" x2="355" y2="170" stroke="#1a6b3a" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <circle cx="355" cy="121" r="6" fill="#1a6b3a"/>
+        <rect x="285" y="20" width="140" height="18" rx="4" fill="#eafaf1"/>
+        <text x="355" y="33" text-anchor="middle" font-family="monospace" font-size="9" fill="#1a6b3a">↑ best val loss (save here)</text>
+
+        <!-- Stop marker -->
+        <line x1="460" y1="20" x2="460" y2="170" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <rect x="410" y="20" width="100" height="18" rx="4" fill="#fdecea"/>
+        <text x="460" y="33" text-anchor="middle" font-family="monospace" font-size="9" fill="#c0392b">stop! (patience)</text>
+
+        <!-- Overfitting zone shading -->
+        <path d="M 355,20 L 460,20 L 460,170 L 355,170 Z" fill="#c0392b" opacity="0.04"/>
+
+        <!-- Legend -->
+        <line x1="400" y1="155" x2="420" y2="155" stroke="#1a6b3a" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="425" y="159" font-family="monospace" font-size="9" fill="#1a6b3a">Train loss</text>
+        <line x1="400" y1="168" x2="420" y2="168" stroke="#c0392b" stroke-width="2"/>
+        <text x="425" y="172" font-family="monospace" font-size="9" fill="#c0392b">Val loss</text>
+      </svg>
+      <p class="diagram-caption">Fig 5. Early stopping: save the model at minimum validation loss and stop when patience runs out.</p>
+    </div>
+
+    <div class="pc-grid">
+      <div class="pc-box pros">
+        <h4>Pros</h4>
+        <ul>
+          <li>Free — no change to loss function or architecture</li>
+          <li>Works with any model (trees, NNs, linear models)</li>
+          <li>Saves compute — stops unnecessary epochs</li>
+          <li>Combines well with all other regularization methods</li>
+        </ul>
+      </div>
+      <div class="pc-box cons">
+        <h4>Cons</h4>
+        <ul>
+          <li>Requires a held-out validation set</li>
+          <li>Noisy validation loss can cause premature stopping</li>
+          <li>Patience hyperparameter must be tuned</li>
+          <li>May miss improvements that come after a plateau</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ COMPARISON TABLE ═══════════ -->
+  <div class="section">
+    <div class="section-tag">Summary</div>
+    <h2>Quick Comparison</h2>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Technique</th>
+          <th>How it works</th>
+          <th>Best for</th>
+          <th>Main risk</th>
+          <th>Typical λ / p</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-l1">L1 / Lasso</span></td>
+          <td>Penalizes |weight| — drives weights to zero</td>
+          <td>Sparse feature selection, high-dim data</td>
+          <td>Ignores correlated features</td>
+          <td>λ ∈ [1e-4, 1e-1]</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-l2">L2 / Ridge</span></td>
+          <td>Penalizes weight² — shrinks all weights</td>
+          <td>Most neural networks, correlated features</td>
+          <td>No feature removal</td>
+          <td>λ ∈ [1e-5, 1e-2]</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-do">Dropout</span></td>
+          <td>Randomly zeros neurons each training step</td>
+          <td>Deep neural networks</td>
+          <td>Slower training, clashes with BN</td>
+          <td>p ∈ [0.2, 0.5]</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-da">Data Augmentation</span></td>
+          <td>Creates transformed copies of training data</td>
+          <td>Vision, audio, NLP with small datasets</td>
+          <td>Wrong transforms hurt</td>
+          <td>Domain-specific</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-es">Early Stopping</span></td>
+          <td>Halts training when val loss plateaus/rises</td>
+          <td>Any model, any task</td>
+          <td>Needs clean val signal</td>
+          <td>patience ∈ [5, 20]</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════ CLOSING ═══════════ -->
+  <div class="final-box">
+    <h2>The Bottom Line</h2>
+    <p>Regularization is not about making your model weaker — it's about teaching it to generalize rather than memorize. A well-regularized model is like a student who truly understands the subject: they can answer questions they've never seen before.</p>
+    <p style="margin-top:14px;">In practice, you'll rarely use just one technique. A typical deep learning recipe might use <strong>L2 weight decay + Dropout + Data Augmentation + Early Stopping</strong> all at once. Start with small λ values, watch your validation curve, and adjust from there.</p>
+    <p style="margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:#7a6e5e;">
+      📁 Code: github.com/holbertonschool-machine_learning/supervised_learning/regularization
+    </p>
+  </div>
+
+</main>
+
+<footer>
+  <p>Written for Holberton School · <a href="#">supervised_learning/regularization</a> · 2025</p>
+  <p style="margin-top:6px;">Share on <a href="#">Medium</a> · <a href="#">LinkedIn</a> · <a href="#">Twitter/X</a></p>
+</footer>
+
+</body>
+</html>
